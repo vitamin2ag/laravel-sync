@@ -1,6 +1,28 @@
 # Release Notes
 
-## [Unreleased](https://github.com/vitamin2ag/laravel-sync/compare/v1.2.0...HEAD)
+## [Unreleased](https://github.com/vitamin2ag/laravel-sync/compare/v1.2.1...HEAD)
+
+## [v1.2.1](https://github.com/vitamin2ag/laravel-sync/compare/v1.2.0...v1.2.1) - 2026-12-05
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+### What's Changed
+
+#### Dependencies
+
+* chore(deps): bump stefanzweifel/changelog-updater-action from 1.12.0 to 1.13.3 by @dependabot[bot] in https://github.com/vitamin2ag/laravel-sync/pull/29
+* chore(deps): bump stefanzweifel/git-auto-commit-action from 7.2.0 to 7.2.1 by @dependabot[bot] in https://github.com/vitamin2ag/laravel-sync/pull/28
+* chore(deps): bump shivammathur/setup-php from 2.37.2 to 2.40.0 by @dependabot[bot] in https://github.com/vitamin2ag/laravel-sync/pull/27
+
+#### Other Changes
+
+* style: use Laravel boxed headline comments in config/sync.php by @marcorieser in https://github.com/vitamin2ag/laravel-sync/pull/26
+* fix: move phpstan constraint from conflict to require-dev by @marcorieser in https://github.com/vitamin2ag/laravel-sync/pull/30
+
+### New Contributors
+
+* @dependabot[bot] made their first contribution in https://github.com/vitamin2ag/laravel-sync/pull/29
+
+**Full Changelog**: https://github.com/vitamin2ag/laravel-sync/compare/v1.2.0...v1.2.1
 
 ## [v1.2.0](https://github.com/vitamin2ag/laravel-sync/compare/v1.1.0...v1.2.0) - 2026-09-01
 
