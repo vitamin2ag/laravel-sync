@@ -35,7 +35,7 @@
         "pestphp/pest-plugin-laravel": "^4.1",
         "pestphp/pest-plugin-type-coverage": "^4.0",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "<2.2.6",
+        "phpstan/phpstan": "<2.4.1",
         "rector/rector": "^2.5.7"
     },
     "autoload": {
