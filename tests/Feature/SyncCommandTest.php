@@ -244,6 +244,41 @@ it('allows pulling from a read-only remote', function () {
     Process::assertRanTimes(fn ($process) => true, 1);
 });
 
+it('offers only writable remotes when pushing interactively', function () {
+    $this->artisan('sync', ['recipe' => ['assets'], '--dry' => true])
+        ->expectsChoice('Which operation do you want to perform?', 'push', ['push' => 'Push', 'pull' => 'Pull'])
+        ->expectsChoice('Which remote do you want to sync with?', 'staging', ['staging'])
+        ->expectsChoice('Which rsync options do you want to use?', ['--archive'], RsyncOptions::AVAILABLE)
+        ->assertSuccessful();
+});
+
+it('offers every remote when pulling interactively', function () {
+    $this->artisan('sync', ['recipe' => ['assets'], '--dry' => true])
+        ->expectsChoice('Which operation do you want to perform?', 'pull', ['push' => 'Push', 'pull' => 'Pull'])
+        ->expectsChoice('Which remote do you want to sync with?', 'production', ['production', 'staging'])
+        ->expectsChoice('Which rsync options do you want to use?', ['--archive'], RsyncOptions::AVAILABLE)
+        ->assertSuccessful();
+});
+
+it('does not offer push when every remote is read-only', function () {
+    config(['sync.remotes.staging.read_only' => true]);
+
+    $this->artisan('sync', ['remote' => 'production', 'recipe' => ['assets'], '--dry' => true])
+        ->expectsChoice('Which operation do you want to perform?', 'pull', ['pull' => 'Pull'])
+        ->expectsChoice('Which rsync options do you want to use?', ['--archive'], RsyncOptions::AVAILABLE)
+        ->assertSuccessful();
+});
+
+it('refuses an explicit push when every remote is read-only', function () {
+    config(['sync.remotes.staging.read_only' => true]);
+
+    $this->artisan('sync', ['operation' => 'push', 'recipe' => ['assets'], '--no-interaction' => true])
+        ->expectsOutputToContain('Every remote is read-only, so there is nothing to push to.')
+        ->assertFailed();
+
+    Process::assertNothingRan();
+});
+
 it('backs up local files before a real pull when --backup is passed', function () {
     $this->travelTo(Date::parse('2026-07-24 13:45:30'));
 
@@ -367,7 +402,7 @@ it('syncs every recipe when the user confirms "sync all recipes?"', function () 
 it('prompts for anything missing, interactively, before syncing', function () {
     $this->artisan('sync')
         ->expectsChoice('Which operation do you want to perform?', 'push', ['push' => 'Push', 'pull' => 'Pull'])
-        ->expectsChoice('Which remote do you want to sync with?', 'staging', ['production', 'staging'])
+        ->expectsChoice('Which remote do you want to sync with?', 'staging', ['staging'])
         ->expectsConfirmation('Sync all recipes?')
         ->expectsChoice('Which recipes do you want to sync?', ['assets'], ['assets', 'env'])
         ->expectsChoice('Which rsync options do you want to use?', ['--archive'], RsyncOptions::AVAILABLE)
@@ -393,7 +428,7 @@ it('moves the configured default options to the front of the prompt, in AVAILABL
 
     $this->artisan('sync')
         ->expectsChoice('Which operation do you want to perform?', 'push', ['push' => 'Push', 'pull' => 'Pull'])
-        ->expectsChoice('Which remote do you want to sync with?', 'staging', ['production', 'staging'])
+        ->expectsChoice('Which remote do you want to sync with?', 'staging', ['staging'])
         ->expectsConfirmation('Sync all recipes?')
         ->expectsChoice('Which recipes do you want to sync?', ['assets'], ['assets', 'env'])
         ->expectsChoice('Which rsync options do you want to use?', ['--verbose', '--archive'], $expectedOptions)

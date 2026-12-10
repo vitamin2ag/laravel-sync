@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Vitamin2\Sync\Data;
 
+use Vitamin2\Sync\Enums\Operation;
+
 final readonly class Remote
 {
     public function __construct(
@@ -38,6 +40,11 @@ final readonly class Remote
     public function isLocal(): bool
     {
         return blank($this->host);
+    }
+
+    public function allows(Operation $operation): bool
+    {
+        return $operation !== Operation::Push || ! $this->readOnly;
     }
 
     /**

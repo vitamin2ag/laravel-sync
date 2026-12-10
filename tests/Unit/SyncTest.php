@@ -158,6 +158,23 @@ it('allows pushing to a remote that is not read-only', function () {
     expect($pending)->toBeInstanceOf(PendingSync::class);
 });
 
+it('lists only writable remotes for a push and every remote for a pull', function () {
+    $sync = resolve(Sync::class);
+
+    expect($sync->remotesFor(Operation::Push)->keys()->all())->not->toContain('production')
+        ->and($sync->remotesFor(Operation::Pull)->keys()->all())->toBe($sync->remotes()->keys()->all());
+});
+
+it('lists every operation while some remote is writable', function () {
+    expect(resolve(Sync::class)->operations())->toBe([Operation::Push, Operation::Pull]);
+});
+
+it('drops push from the operations when every remote is read-only', function () {
+    config(['sync.remotes' => ['production' => ['root' => '/srv/app', 'read_only' => true]]]);
+
+    expect(resolve(Sync::class)->operations())->toBe([Operation::Pull]);
+});
+
 it('refuses to sync a path with itself', function () {
     config([
         'sync.remotes' => ['here' => ['root' => base_path()]],

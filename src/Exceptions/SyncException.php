@@ -74,6 +74,14 @@ class SyncException extends RuntimeException
     }
 
     /**
+     * Every configured remote is read-only, so there is nothing to push to.
+     */
+    public static function noWritableRemote(): self
+    {
+        return new self('Every remote is read-only, so there is nothing to push to.');
+    }
+
+    /**
      * No recipe was selected and `--all` was not passed.
      */
     public static function noRecipeSelected(): self

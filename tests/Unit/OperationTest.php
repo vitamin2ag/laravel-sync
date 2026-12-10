@@ -24,3 +24,7 @@ it('lists all operations as value => label for prompts', function () {
         'pull' => 'Pull',
     ]);
 });
+
+it('lists only the given operations when passed', function () {
+    expect(Operation::options([Operation::Pull]))->toBe(['pull' => 'Pull']);
+});
