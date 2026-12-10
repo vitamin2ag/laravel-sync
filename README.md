@@ -65,7 +65,8 @@ hard to make and easy to undo:
 
 - **Confirmation prompt** before any real (non-dry) sync when running interactively.
 - **`--dry`** to preview exactly what would happen first, with no risk.
-- **`read_only` remotes** refuse a `push`, so you can't accidentally overwrite production.
+- **`read_only` remotes** refuse a `push`, so you can't accidentally overwrite production. The
+  interactive prompts don't offer them as push targets, and hide `push` when every remote is read-only.
 - **`--backup`** snapshots the local files a pull is about to overwrite, so you can restore them
   with `sync:backups-restore` if the pull wasn't what you wanted.
 - **Concurrency lock** stops two syncs against the same remote from racing each other.
