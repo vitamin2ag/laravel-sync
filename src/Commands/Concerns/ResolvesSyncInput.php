@@ -42,7 +42,13 @@ trait ResolvesSyncInput
         try {
             $sync = $this->syncService();
             $operation = $this->resolveOperation();
-            $remote = $this->resolveRemote();
+            $candidates = $sync->remotesFor($operation);
+
+            if ($candidates->isEmpty()) {
+                throw SyncException::noWritableRemote();
+            }
+
+            $remote = $this->resolveRemote(candidates: $candidates);
 
             $sync->guardReadOnly($operation, $remote);
 
@@ -67,7 +73,7 @@ trait ResolvesSyncInput
         $value = $this->resolveArgumentOrPrompt(
             argument: 'operation',
             label: 'Which operation do you want to perform?',
-            options: Operation::options(),
+            options: Operation::options($this->syncService()->operations()),
             missingException: fn () => SyncException::operationRequired(),
         );
 

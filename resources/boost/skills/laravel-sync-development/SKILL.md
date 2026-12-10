@@ -53,7 +53,7 @@ Each remote is keyed by name under `sync.remotes` and needs a `root` (absolute p
 Omit both `user` and `host` to treat a remote as a local path — no `ssh` is used, and the `rsync` command runs
 without the `-e ssh` flag or a `user@host:` prefix. Useful for syncing between two projects on the same machine.
 
-A `read_only` remote rejects `push` (throws a clear error before anything runs) but still allows `pull`.
+A `read_only` remote rejects `push` (throws a clear error before anything runs) but still allows `pull`. The interactive prompts list only writable remotes for a push and drop `push` entirely when every remote is read-only.
 
 ### 3. Define recipes
 

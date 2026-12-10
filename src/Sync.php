@@ -42,6 +42,29 @@ class Sync
     }
 
     /**
+     * Get the remotes the given operation may target.
+     *
+     * @return Collection<string, Remote>
+     */
+    public function remotesFor(Operation $operation): Collection
+    {
+        return $this->remotes()->filter(fn (Remote $remote) => $remote->allows($operation));
+    }
+
+    /**
+     * Get the operations at least one remote allows.
+     *
+     * @return array<int, Operation>
+     */
+    public function operations(): array
+    {
+        return array_values(array_filter(
+            Operation::cases(),
+            fn (Operation $operation) => $this->remotesFor($operation)->isNotEmpty(),
+        ));
+    }
+
+    /**
      * Get all recipes defined in the config.
      *
      * @return Collection<string, Recipe>
@@ -509,7 +532,7 @@ class Sync
      */
     public function guardReadOnly(Operation $operation, Remote $remote): void
     {
-        if ($operation === Operation::Push && $remote->readOnly) {
+        if (! $remote->allows($operation)) {
             throw SyncException::remoteIsReadOnly($remote->name);
         }
     }

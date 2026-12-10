@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Vitamin2\Sync\Data\Remote;
+use Vitamin2\Sync\Enums\Operation;
 
 it('hydrates from a full config array', function () {
     $remote = Remote::fromArray('production', [
@@ -74,4 +75,18 @@ it('collapses duplicate slashes when joining the root and the relative path', fu
     $remote = Remote::fromArray('local', ['root' => '/var/www/example.com/']);
 
     expect($remote->path('/storage/app/assets/'))->toBe('/var/www/example.com/storage/app/assets/');
+});
+
+it('allows pull but not push when read-only', function () {
+    $remote = Remote::fromArray('production', ['root' => '/srv/app', 'read_only' => true]);
+
+    expect($remote->allows(Operation::Pull))->toBeTrue()
+        ->and($remote->allows(Operation::Push))->toBeFalse();
+});
+
+it('allows both operations when not read-only', function () {
+    $remote = Remote::fromArray('staging', ['root' => '/srv/staging']);
+
+    expect($remote->allows(Operation::Pull))->toBeTrue()
+        ->and($remote->allows(Operation::Push))->toBeTrue();
 });

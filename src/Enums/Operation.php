@@ -33,13 +33,14 @@ enum Operation: string
     }
 
     /**
-     * Get the available operations as [value => label] for interactive prompts.
+     * Get the given operations (all by default) as [value => label] for interactive prompts.
      *
+     * @param  array<int, self>|null  $operations
      * @return array<string, string>
      */
-    public static function options(): array
+    public static function options(?array $operations = null): array
     {
-        return collect(self::cases())->mapWithKeys(
+        return collect($operations ?? self::cases())->mapWithKeys(
             fn (self $operation) => [$operation->value => $operation->label()],
         )->all();
     }

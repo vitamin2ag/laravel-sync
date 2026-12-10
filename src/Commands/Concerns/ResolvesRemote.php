@@ -6,6 +6,7 @@ namespace Vitamin2\Sync\Commands\Concerns;
 
 use Closure;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Vitamin2\Sync\Data\Remote;
 use Vitamin2\Sync\Exceptions\SyncException;
 use Vitamin2\Sync\Sync;
@@ -27,14 +28,20 @@ trait ResolvesRemote
         return resolve(Sync::class);
     }
 
-    protected function resolveRemote(string $label = 'Which remote do you want to sync with?'): Remote
+    /**
+     * `$candidates` narrows only the prompt; a remote passed as an argument is looked up among
+     * all remotes, so a disallowed one reaches its guard and gets the specific error.
+     *
+     * @param  Collection<string, Remote>|null  $candidates
+     */
+    protected function resolveRemote(string $label = 'Which remote do you want to sync with?', ?Collection $candidates = null): Remote
     {
         $sync = $this->syncService();
 
         $value = $this->resolveArgumentOrPrompt(
             argument: 'remote',
             label: $label,
-            options: $sync->remotes()->keys()->all(),
+            options: ($candidates ?? $sync->remotes())->keys()->all(),
             missingException: fn () => SyncException::remoteRequired(),
         );
 
